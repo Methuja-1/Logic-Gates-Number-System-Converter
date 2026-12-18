@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A/L ICT Studio | Logic Gates & Number System Converter</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            950: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b1120;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(56, 189, 248, 0.08) 0px, transparent 50%);
+            min-height: 100vh;
+        }
+        .glow-active {
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.55), inset 0 0 12px rgba(16, 185, 129, 0.35);
+        }
+        .glow-inactive {
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+        .wire-transition {
+            transition: stroke 0.25s ease, filter 0.25s ease;
+        }
+        .wire-on {
+            stroke: #10b981;
+            filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.8));
+        }
+        .wire-off {
+            stroke: #475569;
+            filter: none;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="text-slate-100 antialiased flex flex-col min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-slate-950/80 border-b border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                        <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-white leading-tight">A/L ICT Studio</h1>
+                        <p class="text-xs text-slate-400">Interactive Learning Tool</p>
+                    </div>
+                </div>
+
+                <!-- 2-Page Switcher Tabs -->
+                <nav class="flex bg-slate-900/90 p-1 rounded-xl border border-slate-800 w-full sm:w-auto" aria-label="Page navigation">
+                    <button id="tab-logic" onclick="switchPage('logic')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        <span>1. Logic Gates</span>
+                    </button>
+                    <button id="tab-converter" onclick="switchPage('converter')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                        <span>2. Number Converter</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ==================== PAGE 1: LOGIC GATE SIMULATOR ==================== -->
+        <section id="page-logic" class="space-y-6 animate-fade">
+            <!-- Header Card -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2">
+                        Page 1 • Digital Logic
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Logic Gate & Truth Table Simulator</h2>
+                    <p class="text-sm text-slate-400 mt-1">Select a gate, toggle inputs (0/1), and watch the live circuit diagram and truth table update.</p>
+                </div>
+            </div>
+
+            <!-- Gate Selector Pills -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 sm:p-4">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 px-1">Select Logic Gate</p>
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="gate-buttons">
+                    <button onclick="selectGate('AND')" data-gate="AND" class="gate-btn py-2.5 px-3 rounded-xl font-mono font-bold text-sm transition-all border">AND</button>
+                    <button onclick="selectGate('OR')" data-gate="OR" class="gate-btn py-2.5 px-3 rounded-xl font-mono font-bold text-sm transition-all border">OR</button>
+                    <button onclick="selectGate('NOT')" data-gate="NOT" class="gate-btn py-2.5 px-3 rounded-xl font-mono font-bold text-sm transition-all border">NOT</button>
+                    <button onclick="selectGate('NAND')" data-gate="NAND" class="gate-btn py-2.5 px-3 rounded-xl font-mono font-bold text-sm transition-all border">NAND</button>
+                    <button onclick="selectGate('NOR')" data-gate="NOR" class="gate-btn py-2.5 px-3 rounded-xl font-mono font-bold text-sm transition-all border">NOR</button>
+                    <button onclick="selectGate('XOR')" data-gate="XOR" class="gate-btn py-2.5 px-3 rounded-xl font-mono font-bold text-sm transition-all border">XOR</button>
+                </div>
+            </div>
+
+            <!-- Interactive Workbench Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left: Circuit Simulator Card (7 cols) -->
+                <div class="lg:col-span-7 bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-6">
+                    <!-- Controls + Diagram -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                        
+                        <!-- Input Toggles -->
+                        <div class="flex sm:flex-col gap-4 w-full sm:w-auto justify-center">
+                            <!-- Input A -->
+                            <div class="flex items-center gap-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+                                <span class="font-mono font-bold text-sm text-slate-300 w-16">Input A</span>
+                                <button id="btn-input-a" onclick="toggleInput('A')" class="relative inline-flex h-9 w-16 items-center rounded-full transition-colors focus:outline-none bg-slate-700" aria-label="Toggle Input A">
+                                    <span id="knob-input-a" class="inline-block h-7 w-7 transform rounded-full bg-white shadow transition-transform translate-x-1 font-mono font-bold text-xs text-slate-900 flex items-center justify-center">0</span>
+                                </button>
+                            </div>
+
+                            <!-- Input B -->
+                            <div id="input-b-container" class="flex items-center gap-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3 transition-opacity">
+                                <span class="font-mono font-bold text-sm text-slate-300 w-16">Input B</span>
+                                <button id="btn-input-b" onclick="toggleInput('B')" class="relative inline-flex h-9 w-16 items-center rounded-full transition-colors focus:outline-none bg-slate-700" aria-label="Toggle Input B">
+                                    <span id="knob-input-b" class="inline-block h-7 w-7 transform rounded-full bg-white shadow transition-transform translate-x-1 font-mono font-bold text-xs text-slate-900 flex items-center justify-center">0</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live SVG Gate Diagram -->
+                        <div class="flex-grow flex items-center justify-center bg-slate-950/50 border border-slate-800/80 rounded-2xl p-4 w-full min-h-[190px]">
+                            <svg id="gate-svg" viewBox="0 0 280 140" class="w-full max-w-[280px] h-auto overflow-visible">
+                                <!-- Dynamic SVG injected by JS -->
+                            </svg>
+                        </div>
+
+                        <!-- Output Indicator -->
+                        <div class="flex flex-col items-center justify-center gap-2 bg-slate-950/60 border border-slate-800 rounded-2xl p-4 min-w-[110px]">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Output (Y)</span>
+                            <div id="output-bulb" class="w-16 h-16 rounded-full bg-slate-800 border-2 border-slate-600 flex items-center justify-center font-mono text-2xl font-extrabold text-slate-400 transition-all glow-inactive">
+                                0
+                            </div>
+                            <span id="output-status" class="text-xs font-medium text-slate-500">LOW (OFF)</span>
+                        </div>
+                    </div>
+
+                    <!-- Expression & Explanation Box -->
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Boolean Expression</span>
+                            <span id="gate-expression" class="font-mono text-lg font-bold text-white bg-slate-900 px-3 py-1 rounded-lg border border-slate-700">Y = A · B</span>
+                        </div>
+                        <p id="gate-explanation-en" class="text-sm text-slate-300 leading-relaxed pt-1"></p>
+                        <p id="gate-explanation-si" class="text-sm text-emerald-300/90 leading-relaxed border-t border-slate-800/80 pt-2"></p>
+                    </div>
+                </div>
+
+                <!-- Right: Live Truth Table (5 cols) -->
+                <div class="lg:col-span-5 bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span>Truth Table</span>
+                            <span id="truth-table-badge" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-emerald-400 border border-slate-700">AND</span>
+                        </h3>
+                        <span class="text-xs text-slate-400">Active row highlighted</span>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-800 flex-grow">
+                        <table class="w-full text-center font-mono text-sm">
+                            <thead id="truth-table-head" class="bg-slate-950 text-slate-300 border-b border-slate-800">
+                                <!-- Injected by JS -->
+                            </thead>
+                            <tbody id="truth-table-body" class="divide-y divide-slate-800/70">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== PAGE 2: NUMBER SYSTEM CONVERTER ==================== -->
+        <section id="page-converter" class="hidden space-y-6">
+            <!-- Header Card -->
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 mb-2">
+                    Page 2 • Data Representation
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Number System Converter</h2>
+                <p class="text-sm text-slate-400 mt-1">Convert between Binary (2), Octal (8), Decimal (10), and Hexadecimal (16) with clear step-by-step calculations.</p>
+            </div>
+
+            <!-- Input & Base Selector Card -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                    <!-- Input Number -->
+                    <div class="md:col-span-5">
+                        <label for="conv-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Enter Number</label>
+                        <input id="conv-input" type="text" value="10110" placeholder="e.g. 10110" oninput="handleConvert()" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 rounded-xl px-4 py-3 font-mono text-lg text-white placeholder-slate-600 outline-none transition-all uppercase">
+                    </div>
+
+                    <!-- Source Base -->
+                    <div class="md:col-span-3">
+                        <label for="conv-from" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">From Base</label>
+                        <select id="conv-from" onchange="handleConvert()" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl px-4 py-3 text-sm font-medium text-white outline-none transition-all cursor-pointer">
+                            <option value="2" selected>Binary (Base 2)</option>
+                            <option value="8">Octal (Base 8)</option>
+                            <option value="10">Decimal (Base 10)</option>
+                            <option value="16">Hexadecimal (Base 16)</option>
+                        </select>
+                    </div>
+
+                    <!-- Swap Button -->
+                    <div class="md:col-span-1 flex justify-center">
+                        <button onclick="swapBases()" title="Swap Bases" class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-400 transition-all active:scale-95">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Target Base -->
+                    <div class="md:col-span-3">
+                        <label for="conv-to" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">To Base</label>
+                        <select id="conv-to" onchange="handleConvert()" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl px-4 py-3 text-sm font-medium text-white outline-none transition-all cursor-pointer">
+                            <option value="2">Binary (Base 2)</option>
+                            <option value="8">Octal (Base 8)</option>
+                            <option value="10" selected>Decimal (Base 10)</option>
+                            <option value="16">Hexadecimal (Base 16)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Error Banner -->
+                <div id="conv-error" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-sm text-rose-300 flex items-center gap-2">
+                    <svg class="w-5 h-5 shrink-0 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span id="conv-error-text">Invalid input for selected base.</span>
+                </div>
+
+                <!-- Prominent Result -->
+                <div id="conv-result-box" class="rounded-2xl bg-gradient-to-r from-cyan-950/60 to-emerald-950/60 border border-cyan-500/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-1">Converted Result</p>
+                        <div class="flex items-baseline gap-2 flex-wrap">
+                            <span id="conv-result" class="font-mono text-3xl sm:text-4xl font-extrabold text-white tracking-wider break-all">22</span>
+                            <sub id="conv-result-base" class="font-mono text-sm font-bold text-cyan-300">10</sub>
+                        </div>
+                    </div>
+                    <button onclick="copyResult()" class="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-sm font-medium text-slate-200 transition-all active:scale-95">
+                        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span id="copy-btn-text">Copy</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- All 4 Bases Quick View -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+                    <p class="text-xs font-semibold text-slate-400 mb-1">Binary (Base 2)</p>
+                    <p id="quick-bin" class="font-mono text-lg font-bold text-emerald-400 break-all">10110</p>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+                    <p class="text-xs font-semibold text-slate-400 mb-1">Octal (Base 8)</p>
+                    <p id="quick-oct" class="font-mono text-lg font-bold text-amber-400 break-all">26</p>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+                    <p class="text-xs font-semibold text-slate-400 mb-1">Decimal (Base 10)</p>
+                    <p id="quick-dec" class="font-mono text-lg font-bold text-cyan-400 break-all">22</p>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+                    <p class="text-xs font-semibold text-slate-400 mb-1">Hexadecimal (Base 16)</p>
+                    <p id="quick-hex" class="font-mono text-lg font-bold text-purple-400 break-all">16</p>
+                </div>
+            </div>
+
+            <!-- Step-by-Step Explanation Card -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                        Step-by-Step Calculation
+                    </h3>
+                    <span id="steps-method" class="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Positional Expansion</span>
+                </div>
+                <div id="steps-container" class="space-y-4 font-mono text-sm">
+                    <!-- Dynamic step-by-step HTML injected by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/60 mt-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Built for Sri Lankan A/L ICT Students • Ready for GitHub Pages</p>
+            <p>Logic Gates &amp; Number System Converter</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // ==================== PAGE NAVIGATION ====================
+        function switchPage(page) {
+            const logicPage = document.getElementById('page-logic');
+            const convPage = document.getElementById('page-converter');
+            const tabLogic = document.getElementById('tab-logic');
+            const tabConv = document.getElementById('tab-converter');
+
+            if (page === 'logic') {
+                logicPage.classList.remove('hidden');
+                convPage.classList.add('hidden');
+                tabLogic.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                tabConv.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+            } else {
+                logicPage.classList.add('hidden');
+                convPage.classList.remove('hidden');
+                tabConv.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-cyan-500/15 text-cyan-400 border border-cyan-500/30';
+                tabLogic.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+            }
+        }
+
+        // ==================== PAGE 1: LOGIC GATE SIMULATOR ====================
+        let currentGate = 'AND';
+        let inputA = 0;
+        let inputB = 0;
+
+        const GATES = {
+            AND: {
+                expr: 'Y = A · B',
+                descEn: 'Output is 1 (HIGH) only when BOTH Input A and Input B are 1.',
+                descSi: 'සිංහලෙන්: Input A සහ B යන දෙකම 1 වන විට පමණක් Output එක 1 වේ.',
+                fn: (a, b) => (a && b ? 1 : 0),
+                single: false
+            },
+            OR: {
+                expr: 'Y = A + B',
+                descEn: 'Output is 1 (HIGH) if AT LEAST ONE input (A or B) is 1.',
+                descSi: 'සිංහලෙන්: Input A හෝ B යන දෙකෙන් එකක් හෝ දෙකම 1 වේ නම් Output එක 1 වේ.',
+                fn: (a, b) => (a || b ? 1 : 0),
+                single: false
+            },
+            NOT: {
+                expr: "Y = A'",
+                descEn: 'Inverter gate: Output is always the opposite of Input A.',
+                descSi: 'සිංහලෙන්: මෙය ප්‍රතිලෝම (Inverter) ද්වාරයකි. Input A හි අගයට ප්‍රතිවිරුද්ධ අගය Output එක ලෙස ලැබේ.',
+                fn: (a) => (a ? 0 : 1),
+                single: true
+            },
+            NAND: {
+                expr: "Y = (A · B)'",
+                descEn: 'Opposite of AND: Output is 0 only when BOTH inputs are 1.',
+                descSi: 'සිංහලෙන්: AND ද්වාරයේ ප්‍රතිවිරුද්ධය. Input දෙකම 1 වන විට පමණක් Output එක 0 වේ.',
+                fn: (a, b) => (a && b ? 0 : 1),
+                single: false
+            },
+            NOR: {
+                expr: "Y = (A + B)'",
+                descEn: 'Opposite of OR: Output is 1 only when BOTH inputs are 0.',
+                descSi: 'සිංහලෙන්: OR ද්වාරයේ ප්‍රතිවිරුද්ධය. Input දෙකම 0 වන විට පමණක් Output එක 1 වේ.',
+                fn: (a, b) => (a || b ? 0 : 1),
+                single: false
+            },
+            XOR: {
+                expr: 'Y = A ⊕ B',
+                descEn: 'Exclusive OR: Output is 1 only when Input A and Input B are DIFFERENT.',
+                descSi: 'සිංහලෙන්: Input A සහ B එකිනෙකට වෙනස් වන විට (එකක් 0, අනික 1) Output එක 1 වේ.',
+                fn: (a, b) => (a !== b ? 1 : 0),
+                single: false
+            }
+        };
+
+        function selectGate(gate) {
+            currentGate = gate;
+            renderLogicSimulator();
+        }
+
+        function toggleInput(which) {
+            if (which === 'A') inputA = inputA === 0 ? 1 : 0;
+            if (which === 'B') inputB = inputB === 0 ? 1 : 0;
+            renderLogicSimulator();
+        }
+
+        function renderGateSVG(gate, a, b, y) {
+            const wireA = a ? 'wire-on' : 'wire-off';
+            const wireB = b ? 'wire-on' : 'wire-off';
+            const wireY = y ? 'wire-on' : 'wire-off';
+            const bodyFill = '#0f172a';
+            const bodyStroke = '#e2e8f0';
+
+            if (gate === 'NOT') {
+                return `
+                    <!-- Input A wire -->
+                    <line x1="20" y1="70" x2="90" y2="70" stroke-width="4" stroke-linecap="round" class="wire-transition ${wireA}"/>
+                    <text x="12" y="75" fill="${a ? '#34d399' : '#94a3b8'}" font-family="JetBrains Mono" font-size="14" font-weight="bold">A</text>
+                    <!-- Output Y wire -->
+                    <line x1="186" y1="70" x2="255" y2="70" stroke-width="4" stroke-linecap="round" class="wire-transition ${wireY}"/>
+                    <text x="262" y="75" fill="${y ? '#34d399' : '#94a3b8'}" font-family="JetBrains Mono" font-size="14" font-weight="bold">Y</text>
+                    <!-- Triangle body -->
+                    <polygon points="90,32 90,108 170,70" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3" stroke-linejoin="round"/>
+                    <!-- Bubble -->
+                    <circle cx="178" cy="70" r="8" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3"/>
+                    <text x="122" y="75" fill="#94a3b8" font-family="JetBrains Mono" font-size="11" font-weight="bold">NOT</text>
+                `;
+            }
+
+            let gateShape = '';
+            let outStart = 180;
+            let hasBubble = gate === 'NAND' || gate === 'NOR';
+
+            if (gate === 'AND' || gate === 'NAND') {
+                gateShape = `<path d="M90,30 L140,30 A40,40 0 0,1 140,110 L90,110 Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3" stroke-linejoin="round"/>`;
+                outStart = hasBubble ? 196 : 180;
+            } else if (gate === 'OR' || gate === 'NOR') {
+                gateShape = `<path d="M84,30 Q108,70 84,110 L125,110 Q162,108 182,70 Q162,32 125,30 Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3" stroke-linejoin="round"/>`;
+                outStart = hasBubble ? 198 : 182;
+            } else if (gate === 'XOR') {
+                gateShape = `
+                    <path d="M74,30 Q98,70 74,110" fill="none" stroke="${bodyStroke}" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M86,30 Q110,70 86,110 L125,110 Q162,108 182,70 Q162,32 125,30 Z" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3" stroke-linejoin="round"/>
+                `;
+                outStart = 182;
+            }
+
+            const bubble = hasBubble ? `<circle cx="${outStart - 8}" cy="70" r="8" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="3"/>` : '';
+            const labelX = (gate === 'OR' || gate === 'NOR' || gate === 'XOR') ? 133 : 130;
+
+            return `
+                <!-- Input A wire -->
+                <line x1="20" y1="50" x2="96" y2="50" stroke-width="4" stroke-linecap="round" class="wire-transition ${wireA}"/>
+                <text x="12" y="55" fill="${a ? '#34d399' : '#94a3b8'}" font-family="JetBrains Mono" font-size="14" font-weight="bold">A</text>
+                <!-- Input B wire -->
+                <line x1="20" y1="90" x2="96" y2="90" stroke-width="4" stroke-linecap="round" class="wire-transition ${wireB}"/>
+                <text x="12" y="95" fill="${b ? '#34d399' : '#94a3b8'}" font-family="JetBrains Mono" font-size="14" font-weight="bold">B</text>
+                <!-- Output Y wire -->
+                <line x1="${outStart}" y1="70" x2="255" y2="70" stroke-width="4" stroke-linecap="round" class="wire-transition ${wireY}"/>
+                <text x="262" y="75" fill="${y ? '#34d399' : '#94a3b8'}" font-family="JetBrains Mono" font-size="14" font-weight="bold">Y</text>
+                <!-- Gate Body -->
+                ${gateShape}
+                ${bubble}
+                <text x="${labelX}" y="74" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="12" font-weight="bold">${gate}</text>
+            `;
+        }
+
+        function renderLogicSimulator() {
+            const info = GATES[currentGate];
+            const y = info.fn(inputA, inputB);
+
+            // Highlight selected gate button
+            document.querySelectorAll('.gate-btn').forEach(btn => {
+                if (btn.dataset.gate === currentGate) {
+                    btn.className = 'gate-btn py-2.5 px-3 rounded-xl font-mono font-bold text-sm transition-all border bg-emerald-500/20 text-emerald-300 border-emerald-500/60 shadow-lg shadow-emerald-500/10';
+                } else {
+                    btn.className = 'gate-btn py-2.5 px-3 rounded-xl font-mono font-bold text-sm transition-all border bg-slate-950/60 text-slate-400 border-slate-800 hover:border-slate-600 hover:text-slate-200';
+                }
+            });
+
+            // Input B visibility for NOT gate
+            const inputBContainer = document.getElementById('input-b-container');
+            if (info.single) {
+                inputBContainer.classList.add('opacity-30', 'pointer-events-none');
+            } else {
+                inputBContainer.classList.remove('opacity-30', 'pointer-events-none');
+            }
+
+            // Update toggle switches
+            const btnA = document.getElementById('btn-input-a');
+            const knobA = document.getElementById('knob-input-a');
+            btnA.className = `relative inline-flex h-9 w-16 items-center rounded-full transition-colors focus:outline-none ${inputA ? 'bg-emerald-500' : 'bg-slate-700'}`;
+            knobA.className = `inline-block h-7 w-7 transform rounded-full bg-white shadow transition-transform font-mono font-bold text-xs text-slate-900 flex items-center justify-center ${inputA ? 'translate-x-8' : 'translate-x-1'}`;
+            knobA.textContent = inputA;
+
+            const btnB = document.getElementById('btn-input-b');
+            const knobB = document.getElementById('knob-input-b');
+            btnB.className = `relative inline-flex h-9 w-16 items-center rounded-full transition-colors focus:outline-none ${inputB ? 'bg-emerald-500' : 'bg-slate-700'}`;
+            knobB.className = `inline-block h-7 w-7 transform rounded-full bg-white shadow transition-transform font-mono font-bold text-xs text-slate-900 flex items-center justify-center ${inputB ? 'translate-x-8' : 'translate-x-1'}`;
+            knobB.textContent = inputB;
+
+            // Update Output Bulb
+            const bulb = document.getElementById('output-bulb');
+            const status = document.getElementById('output-status');
+            bulb.textContent = y;
+            if (y === 1) {
+                bulb.className = 'w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center font-mono text-2xl font-extrabold text-emerald-300 transition-all glow-active';
+                status.textContent = 'HIGH (ON)';
+                status.className = 'text-xs font-semibold text-emerald-400';
+            } else {
+                bulb.className = 'w-16 h-16 rounded-full bg-slate-800 border-2 border-slate-600 flex items-center justify-center font-mono text-2xl font-extrabold text-slate-400 transition-all glow-inactive';
+                status.textContent = 'LOW (OFF)';
+                status.className = 'text-xs font-medium text-slate-500';
+            }
+
+            // Update SVG
+            document.getElementById('gate-svg').innerHTML = renderGateSVG(currentGate, inputA, inputB, y);
+
+            // Update Expression & Explanations
+            document.getElementById('gate-expression').textContent = info.expr;
+            document.getElementById('gate-explanation-en').textContent = info.descEn;
+            document.getElementById('gate-explanation-si').textContent = info.descSi;
+            document.getElementById('truth-table-badge').textContent = currentGate;
+
+            // Render Truth Table
+            const thead = document.getElementById('truth-table-head');
+            const tbody = document.getElementById('truth-table-body');
+
+            if (info.single) {
+                thead.innerHTML = `<tr><th class="py-3 px-4">A</th><th class="py-3 px-4 text-emerald-400">Y = A'</th></tr>`;
+                tbody.innerHTML = [0, 1].map(a => {
+                    const out = info.fn(a);
+                    const isActive = (a === inputA);
+                    return `
+                        <tr class="transition-colors ${isActive ? 'bg-emerald-500/20 text-white font-bold' : 'text-slate-400 hover:bg-slate-800/40'}">
+                            <td class="py-3.5 px-4">${a}</td>
+                            <td class="py-3.5 px-4 ${isActive ? 'text-emerald-300' : (out ? 'text-emerald-400/80' : '')}">${out}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } else {
+                thead.innerHTML = `<tr><th class="py-3 px-4">A</th><th class="py-3 px-4">B</th><th class="py-3 px-4 text-emerald-400">Y</th></tr>`;
+                const combos = [[0,0], [0,1], [1,0], [1,1]];
+                tbody.innerHTML = combos.map(([a, b]) => {
+                    const out = info.fn(a, b);
+                    const isActive = (a === inputA && b === inputB);
+                    return `
+                        <tr class="transition-colors ${isActive ? 'bg-emerald-500/20 text-white font-bold' : 'text-slate-400 hover:bg-slate-800/40'}">
+                            <td class="py-3.5 px-4">${a}</td>
+                            <td class="py-3.5 px-4">${b}</td>
+                            <td class="py-3.5 px-4 ${isActive ? 'text-emerald-300' : (out ? 'text-emerald-400/80' : '')}">${out}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // ==================== PAGE 2: NUMBER SYSTEM CONVERTER ====================
+        const BASE_REGEX = {
+            2: /^[01]+$/,
+            8: /^[0-7]+$/,
+            10: /^[0-9]+$/,
+            16: /^[0-9A-Fa-f]+$/
+        };
+        const BASE_NAMES = {
+            2: 'Binary',
+            8: 'Octal',
+            10: 'Decimal',
+            16: 'Hexadecimal'
+        };
+        const HEX_CHARS = '0123456789ABCDEF';
+
+        function swapBases() {
+            const fromEl = document.getElementById('conv-from');
+            const toEl = document.getElementById('conv-to');
+            const temp = fromEl.value;
+            fromEl.value = toEl.value;
+            toEl.value = temp;
+            handleConvert();
+        }
+
+        function copyResult() {
+            const result = document.getElementById('conv-result').textContent;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = result;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const btnText = document.getElementById('copy-btn-text');
+            btnText.textContent = 'Copied!';
+            setTimeout(() => btnText.textContent = 'Copy', 1500);
+        }
+
+        function buildToDecimalSteps(str, fromBase) {
+            const digits = str.toUpperCase().split('');
+            const len = digits.length;
+            let expandedTerms = [];
+            let products = [];
+            let total = 0;
+
+            digits.forEach((ch, idx) => {
+                const val = parseInt(ch, 16);
+                const power = len - 1 - idx;
+                const prod = val * Math.pow(fromBase, power);
+                total += prod;
+                expandedTerms.push(`(${val} × ${fromBase}<sup>${power}</sup>)`);
+                products.push(prod);
+            });
+
+            return `
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2 overflow-x-auto">
+                    <p class="text-xs font-sans font-semibold text-cyan-400 uppercase tracking-wider">Step: Convert ${BASE_NAMES[fromBase]} (${str})<sub>${fromBase}</sub> → Decimal (Base 10)</p>
+                    <p class="text-slate-300 whitespace-nowrap">= ${expandedTerms.join(' + ')}</p>
+                    <p class="text-slate-300 whitespace-nowrap">= ${products.join(' + ')}</p>
+                    <p class="text-emerald-400 font-bold">= ${total}<sub>10</sub></p>
+                </div>
+            `;
+        }
+
+        function buildFromDecimalSteps(decimalVal, toBase) {
+            if (decimalVal === 0) {
+                return `
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+                        <p class="text-emerald-400 font-bold">0<sub>10</sub> = 0<sub>${toBase}</sub></p>
+                    </div>
+                `;
+            }
+
+            let n = decimalVal;
+            let rows = [];
+            let remainders = [];
+
+            while (n > 0) {
+                const q = Math.floor(n / toBase);
+                const r = n % toBase;
+                const rDisplay = toBase === 16 ? `${r} (${HEX_CHARS[r]})` : `${r}`;
+                rows.push(`
+                    <tr class="border-b border-slate-800/70">
+                        <td class="py-2 px-3 text-slate-300">${n} ÷ ${toBase}</td>
+                        <td class="py-2 px-3 text-slate-300">${q}</td>
+                        <td class="py-2 px-3 text-amber-400 font-bold">${rDisplay}</td>
+                    </tr>
+                `);
+                remainders.push(HEX_CHARS[r]);
+                n = q;
+            }
+
+            const finalStr = remainders.reverse().join('');
+
+            return `
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <p class="text-xs font-sans font-semibold text-cyan-400 uppercase tracking-wider">Step: Repeated Division — Decimal (${decimalVal})<sub>10</sub> → ${BASE_NAMES[toBase]} (Base ${toBase})</p>
+                    <div class="overflow-x-auto rounded-lg border border-slate-800">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-slate-900 text-slate-400">
+                                <tr>
+                                    <th class="py-2 px-3">Division</th>
+                                    <th class="py-2 px-3">Quotient</th>
+                                    <th class="py-2 px-3">Remainder</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows.join('')}</tbody>
+                        </table>
+                    </div>
+                    <p class="text-slate-400 text-xs font-sans">Read remainders from bottom to top (MSB → LSB):</p>
+                    <p class="text-emerald-400 font-bold text-base">= ${finalStr}<sub>${toBase}</sub></p>
+                </div>
+            `;
+        }
+
+        function handleConvert() {
+            const raw = document.getElementById('conv-input').value.trim().toUpperCase();
+            const fromBase = parseInt(document.getElementById('conv-from').value, 10);
+            const toBase = parseInt(document.getElementById('conv-to').value, 10);
+
+            const errorBox = document.getElementById('conv-error');
+            const errorText = document.getElementById('conv-error-text');
+            const resultBox = document.getElementById('conv-result-box');
+            const stepsContainer = document.getElementById('steps-container');
+            const stepsMethod = document.getElementById('steps-method');
+
+            if (!raw) {
+                errorBox.classList.add('hidden');
+                resultBox.classList.add('opacity-40');
+                document.getElementById('conv-result').textContent = '—';
+                document.getElementById('quick-bin').textContent = '—';
+                document.getElementById('quick-oct').textContent = '—';
+                document.getElementById('quick-dec').textContent = '—';
+                document.getElementById('quick-hex').textContent = '—';
+                stepsContainer.innerHTML = `<p class="text-slate-500 font-sans text-sm">Enter a number above to see the step-by-step calculation.</p>`;
+                return;
+            }
+
+            if (!BASE_REGEX[fromBase].test(raw)) {
+                errorBox.classList.remove('hidden');
+                resultBox.classList.add('opacity-40');
+                const allowed = fromBase === 2 ? '0, 1' : fromBase === 8 ? '0–7' : fromBase === 10 ? '0–9' : '0–9, A–F';
+                errorText.textContent = `Invalid ${BASE_NAMES[fromBase]} number. Allowed digits: ${allowed}.`;
+                stepsContainer.innerHTML = `<p class="text-rose-400/80 font-sans text-sm">Fix the input to generate the step-by-step solution.</p>`;
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+            resultBox.classList.remove('opacity-40');
+
+            // Use BigInt-safe parsing for large numbers where reasonable, fallback to parseInt for clean steps
+            const decimalVal = parseInt(raw, fromBase);
+            const targetStr = decimalVal.toString(toBase).toUpperCase();
+
+            document.getElementById('conv-result').textContent = targetStr;
+            document.getElementById('conv-result-base').textContent = toBase;
+
+            // Quick-view cards
+            document.getElementById('quick-bin').textContent = decimalVal.toString(2);
+            document.getElementById('quick-oct').textContent = decimalVal.toString(8);
+            document.getElementById('quick-dec').textContent = decimalVal.toString(10);
+            document.getElementById('quick-hex').textContent = decimalVal.toString(16).toUpperCase();
+
+            // Build educational steps
+            let html = '';
+            if (fromBase === toBase) {
+                stepsMethod.textContent = 'Same Base';
+                html = `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-slate-300 font-sans">Source and target bases are identical (Base ${fromBase}). The value remains <span class="font-mono font-bold text-emerald-400">${raw}</span>.</div>`;
+            } else if (toBase === 10) {
+                stepsMethod.textContent = 'Positional Power Expansion';
+                html = buildToDecimalSteps(raw, fromBase);
+            } else if (fromBase === 10) {
+                stepsMethod.textContent = 'Repeated Division Method';
+                html = buildFromDecimalSteps(decimalVal, toBase);
+            } else {
+                stepsMethod.textContent = 'Two-Step via Decimal';
+                html = buildToDecimalSteps(raw, fromBase) + buildFromDecimalSteps(decimalVal, toBase);
+            }
+            stepsContainer.innerHTML = html;
+        }
+
+        // ==================== INIT ====================
+        renderLogicSimulator();
+        handleConvert();
+    </script>
+</body>
+</html>
